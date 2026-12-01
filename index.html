@@ -1194,7 +1194,7 @@ body[style*="position: fixed"]{ background-attachment:scroll; }
   max-height:88px;
   border-bottom-color:var(--line-soft);
 }
-.header-search-bar .pin-search{ padding:14px 24px; max-width:var(--max); }
+.header-search-bar .pin-search{ margin:14px auto; width:calc(100% - 48px); max-width:var(--max); }
 .header-search-bar .pin-search input{ padding-top:12px; padding-bottom:12px; }
 /* Mesuré : le nav complet (8 liens + recherche + actions) a besoin d'environ
    1990px pour tenir sur une seule ligne sans qu'aucun lien ne repasse à la
@@ -3437,6 +3437,10 @@ input[type=number].sp-in{-moz-appearance:textfield;}
               ? 'Email pas encore confirmé. Ouvre le lien reçu par mail.'
               : 'Email pas encore confirmé — un nouveau lien vient d\u2019être envoyé.', 'error');
           });
+        } else if (/invalid login credentials|invalid_credentials/i.test(res.error.message)) {
+          toast('Email ou mot de passe incorrect. Si tu viens de t\u2019inscrire, vérifie ton email de confirmation ; sinon utilise « Mot de passe oublié ? ».', 'error');
+        } else if (/failed to fetch|network|load failed/i.test(res.error.message)) {
+          toast('Connexion impossible. Vérifie ton réseau et réessaie.', 'error');
         } else toast(res.error.message, 'error');
         return;
       }
@@ -3445,6 +3449,10 @@ input[type=number].sp-in{-moz-appearance:textfield;}
       authDialog.close();
       toast('Connexion réussie.');
       refreshAll(true);
+    }).catch(function (err) {
+      setBusy(loginForm, false);
+      console.error('signIn:', err);
+      toast('Connexion impossible. Vérifie ton réseau et réessaie.', 'error');
     });
   });
 
